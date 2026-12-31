@@ -75,14 +75,21 @@ Audit trail intact: True
 - **It does not judge whether a review is fair or lawful.** You write the policy,
   and your privacy and legal teams should own it.
 
-## Tests
+## Tests and measurements
 
 ```
 pip install -e ".[dev]"
-pytest
+pytest                   # each test is one way a system like this gives someone away
+python evals/leaks.py    # how often a name is found, by how it is written
 ```
 
-Each test is one way a system like this gives someone away.
+| How a name is written | Found |
+| --- | --- |
+| Plain, lower case, surname first, possessive, no accents, run together, hidden characters | 100% |
+| Misspelled | 4% |
+| Nickname, initial and surname, or spaced letters | 0% |
+
+Measured on 1,500 invented people. Scanning 1 KB of text takes about a millisecond.
 
 ## Licence
 
