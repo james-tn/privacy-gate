@@ -102,7 +102,7 @@ class RevealService:
             problem = "This role may not approve a reveal"
         elif approver.subject == reveal.request.actor.subject:
             problem = "You cannot approve your own request"
-        elif self._clock() > reveal.requested_at + self._wait:
+        elif not self.is_open(reveal):
             problem = "This request has expired"
         if problem:
             self._log("reveal.decision_refused", reveal.request, approver, reason=problem)
@@ -124,7 +124,7 @@ class RevealService:
         problems = []
         if reveal.status != "approved":
             problems.append("This reveal has not been approved")
-        elif reveal.expires_at is None or self._clock() >= reveal.expires_at:
+        elif not self.is_open(reveal):
             problems.append("This reveal has expired")
         if caller.subject != reveal.request.actor.subject:
             problems.append("This reveal was approved for someone else")
@@ -141,6 +141,12 @@ class RevealService:
         person = self._directory.get(person_id)
         self._log("reveal.opened", reveal.request, caller)
         return person
+
+    def is_open(self, reveal: Reveal) -> bool:
+        """True while a request can still be decided, or an approved one still opened."""
+        if reveal.status == "pending":
+            return self._clock() <= reveal.requested_at + self._wait
+        return reveal.status == "approved" and reveal.expires_at is not None and self._clock() < reveal.expires_at
 
     def _find(self, reveal_id: str) -> Reveal:
         reveal = self._store.get(reveal_id)

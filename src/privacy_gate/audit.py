@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import threading
 from collections.abc import Callable, Iterable
 from datetime import UTC, datetime
 from typing import Any
@@ -32,21 +33,23 @@ class AuditLog:
         self.entries: list[dict[str, Any]] = []
         self._sink, self._clock = sink, clock
         self._last, self._next = last_hash, next_sequence
+        self._lock = threading.Lock()
 
     def record(self, event: str, **fields: Any) -> dict[str, Any]:
         """Write an entry. If the sink fails this raises, and the caller must stop."""
-        entry = {
-            "sequence": self._next,
-            "at": self._clock().isoformat(),
-            "event": event,
-            **{k: v for k, v in fields.items() if v not in (None, "")},
-            "previous": self._last,
-        }
-        entry["hash"] = _digest(entry)
-        if self._sink:
-            self._sink(entry)
-        self.entries.append(entry)
-        self._last, self._next = entry["hash"], self._next + 1
+        with self._lock:
+            entry = {
+                "sequence": self._next,
+                "at": self._clock().isoformat(),
+                "event": event,
+                **{k: v for k, v in fields.items() if v not in (None, "")},
+                "previous": self._last,
+            }
+            entry["hash"] = _digest(entry)
+            if self._sink:
+                self._sink(entry)
+            self.entries.append(entry)
+            self._last, self._next = entry["hash"], self._next + 1
         return entry
 
 
