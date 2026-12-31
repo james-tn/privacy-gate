@@ -1,0 +1,26 @@
+# What agents and people may do in this example. Anything not listed is refused.
+version = "expense-review-1"
+
+# Never counts against anyone. The gate will not start if an action allows one.
+protected = ["union_activity", "whistleblowing", "medical_leave", "discrimination_complaint"]
+
+[authorities.expense_policy_7]
+purposes = ["expense_review"]
+
+[actions.score]
+roles = ["agent"]
+purposes = ["expense_review"]
+categories = ["expense", "travel"]
+max_lookback_days = 90
+
+[actions.reveal]
+roles = ["analyst"]
+approver_roles = ["supervisor"]
+purposes = ["expense_review"]
+categories = ["expense", "travel"]
+max_lookback_days = 90
+min_sources = 2
+min_score = 60
+reason_required = true
+grant_minutes = 60
+decide_within_hours = 24

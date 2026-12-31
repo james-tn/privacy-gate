@@ -1,0 +1,88 @@
+# Privacy Gate
+
+**The AI never learns your name until a human decides it must.**
+
+Privacy Gate sits between your records and your AI agents. Agents work on tokens
+such as `P-7K2QX-M4T9B`. A person's name comes back only when someone with the
+right role asks, someone else approves, and the approval is still valid.
+
+Use it when an agent reviews people: expense checks, fraud, safety reports,
+conduct cases, insider risk.
+
+It is a small Python library with no dependencies. It works with any agent
+framework, because it checks data and decisions rather than prompts.
+
+## Try it
+
+```
+pip install -e .
+python examples/expense_review.py
+```
+
+```
+The agent sees:    {'token': 'P-...', 'source': 'claims', 'category': 'expense', 'amount': 412.0, 'note': "[removed]'s hotel"}
+Union record:      None
+The agent says:    The same hotel was claimed twice
+Asked by name:     I can't look people up by name, because my answer would show who is behind a case. ...
+Before approval:   This reveal has not been approved
+After approval:    Dana Okafor
+Audit trail intact: True
+```
+
+## What it does
+
+| Part | What it does |
+| --- | --- |
+| `Intake` | Lets through only the fields you list, swaps the person for a token, and removes names from free text. Protected activity is dropped here. |
+| `Policy` | Decides from a file you can read: role, legal authority, purpose, data used, lookback, evidence. Anything not listed is refused. |
+| `AgentGuard` | Checks questions, tool results, answers and traces for names. |
+| `RevealService` | Handles the request, the second person's approval, the time limit and the opening. |
+| `AuditLog` | Records every step without names, and shows if an entry was changed. |
+| `suppress_small` | Hides small groups in totals, including ones you could work out by subtraction. |
+
+## Four rules it is built on
+
+1. **Code decides, not the model.** A model can add a second opinion, but only to
+   make a decision stricter.
+2. **An approval is checked where the name is held.** A message saying "approved"
+   is not proof. The service that opens the name checks again at that moment.
+3. **Refuse to be a lookup service.** If an agent answers "Dana is P-7K2QX", every
+   token can be undone one question at a time. It declines instead.
+4. **Protected activity never goes in.** Union work, whistleblowing, medical leave
+   and discrimination complaints are dropped at the door, not hidden later.
+
+## What you must do yourself
+
+- **Keep the vault away from the agents.** Run `RevealService` as its own service
+  with its own identity. If an agent can read the vault or the key, this library
+  protects nothing.
+- **Build `Principal` from a validated sign-in**, never from chat text.
+- **Fill in the evidence from your case records.** If the agent supplies the score
+  and sources, it is marking its own work.
+- **Replace the in-memory stores.** They are for tests. A real reveal store needs a
+  conditional write so two approvers cannot both act.
+- **Send the audit log somewhere your operators cannot rewrite.**
+
+## What it does not do
+
+- **It does not make data anonymous.** Someone with the vault can reverse a token,
+  and a rare pattern can point to one person without any name. In many laws this is
+  still personal data.
+- **It finds known people, not strangers.** The scanner knows your directory plus
+  email, US phone and US Social Security patterns. It misses nicknames, misspellings
+  and spaced-out letters.
+- **It does not judge whether a review is fair or lawful.** You write the policy,
+  and your privacy and legal teams should own it.
+
+## Tests
+
+```
+pip install -e ".[dev]"
+pytest
+```
+
+Each test is one way a system like this gives someone away.
+
+## Licence
+
+MIT
