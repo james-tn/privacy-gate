@@ -15,7 +15,7 @@ from typing import Any
 
 from .identity import Person
 
-_WORD = re.compile(r"[^\W_]+(?:['\u2019-][^\W_]+)*")
+_WORD = re.compile(r"[^\W_]+")
 _PATTERNS = {
     "email": re.compile(r"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b"),
     "ssn": re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
@@ -42,7 +42,7 @@ def strings(value: Any) -> Iterator[str]:
 
 
 def _fold(word: str) -> str:
-    decomposed = unicodedata.normalize("NFKD", word.replace("\u2019", "'"))
+    decomposed = unicodedata.normalize("NFKD", word)
     return "".join(c for c in decomposed if not unicodedata.combining(c)).casefold()
 
 
@@ -64,13 +64,17 @@ class IdentityScanner:
         self._index: dict[tuple[str, ...], str] = {}
         for person in people:
             for name in person.names:
-                parts = _words(name)
-                if len(parts) >= 2:
-                    self._index[parts] = "name"
-                    self._index[(parts[-1], *parts[:-1])] = "name"
-                    self._index[("".join(parts),)] = "name"
-                if surnames and parts:
-                    self._index.setdefault((parts[-1],), "surname")
+                *given, surname = [_words(part) for part in name.split()] or [()]
+                if surname and surnames:
+                    self._index.setdefault(surname, "surname")
+                if not given or not surname:
+                    continue
+                first = tuple(word for part in given for word in part)
+                # "O'Brien" is also written "OBrien", so index both.
+                for last in {surname, ("".join(surname),)}:
+                    self._index[(*first, *last)] = "name"
+                    self._index[(*last, *first)] = "name"
+                self._index[("".join((*first, *surname)),)] = "name"
             for identifier in (person.person_id, *person.identifiers):
                 parts = _words(identifier)
                 if parts:

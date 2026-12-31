@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from runpy import run_path
 
 import pytest
 
@@ -33,6 +35,7 @@ from privacy_gate import (
 
 DANA = Person("104233", ("Dana Okafor",), ("dana.okafor@example.com", "dokafor3"))
 JOSE = Person("104871", ("José Peña",), ("jose.pena@example.com",))
+SEAN = Person("105502", ("Sean O'Brien-Walsh",))
 
 CONFIG = {
     "version": "test-1",
@@ -76,7 +79,7 @@ class World:
     def __init__(self, second_opinion=None, sink=None) -> None:
         self.clock = Clock()
         self.policy = Policy(CONFIG)
-        self.directory = Directory([DANA, JOSE])
+        self.directory = Directory([DANA, JOSE, SEAN])
         self.vault = MemoryVault()
         self.names = Pseudonymiser(b"k" * 32, "expenses", self.vault)
         self.audit = AuditLog(sink=sink, clock=self.clock)
@@ -187,6 +190,11 @@ def test_tokens_do_not_join_across_scopes(world):
         "Okafor, Dana",
         "DANA_OKAFOR",
         "danaokafor",
+        "Dana Okafor's laptop",
+        "Dana Okafor\u2019s laptop",
+        "the Dana Okafor-led team",
+        "Sean O\u2019Brien-Walsh",
+        "OBrienWalsh, Sean",
         "Da\u200bna Oka\u200dfor",
         "\uff24\uff41\uff4e\uff41 Okafor",
         "Jose Pena",
@@ -340,3 +348,9 @@ def test_small_groups_cannot_be_worked_out_from_the_total():
     shown = suppress_small({"North": 40, "South": 25, "East": 3}, minimum=10)
     assert shown == {"North": 40, "South": None, "East": None}
     assert suppress_small({"North": 40, "South": 0}) == {"North": 40, "South": 0}
+
+
+def test_the_example_hides_the_name_until_it_is_approved(capsys):
+    run_path(str(Path(__file__).parents[1] / "examples" / "expense_review.py"), run_name="__main__")
+    before, after = capsys.readouterr().out.split("After approval:")
+    assert "Okafor" not in before and "Dana Okafor" in after
