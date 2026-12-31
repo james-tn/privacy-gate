@@ -19,7 +19,10 @@ approver_roles = ["supervisor"]
 purposes = ["expense_review"]
 categories = ["expense", "travel"]
 max_lookback_days = 90
-min_sources = 2
+min_sources = 1
+# One source is thin evidence, so the supervisor alone cannot approve it.
+escalate_below_sources = 2
+escalate_to_roles = ["privacy_officer"]
 min_score = 60
 reason_required = true
 grant_minutes = 60

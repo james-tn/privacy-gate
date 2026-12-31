@@ -85,7 +85,7 @@ class Intake:
                 safe[name] = value
         for name in source.text:
             if name in record:
-                safe[name], _ = self._scanner.redact(str(record[name]))
+                safe[name], _ = self._scanner.redact(str(record[name]), about=person)
         return safe
 
     def _reject(self, source: Source, reason: str) -> Rejected:

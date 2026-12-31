@@ -54,7 +54,9 @@ CONFIG = {
             "purposes": ["expense_review"],
             "categories": ["expense", "travel"],
             "max_lookback_days": 90,
-            "min_sources": 2,
+            "min_sources": 1,
+            "escalate_below_sources": 2,
+            "escalate_to_roles": ["privacy_officer"],
             "min_score": 60,
             "reason_required": True,
             "grant_minutes": 60,
@@ -148,6 +150,13 @@ def test_intake_hides_the_person_everywhere(world):
     assert "home_address" not in safe
 
 
+def test_intake_removes_a_first_name_used_alone(world):
+    safe = world.intake.accept(
+        "expenses", {"employee": "104233", "kind": "expense", "note": "Dana left early. OKAFOR'S desk. Told Maria."}
+    )
+    assert safe["note"] == "[removed] left early. [removed]'S desk. Told Maria."
+
+
 def test_protected_activity_never_enters_and_is_not_attributed(world):
     record = {"employee": "104233", "kind": "union_activity", "note": "met the rep"}
     assert world.intake.accept("expenses", record) is None
@@ -235,7 +244,7 @@ def test_guard_stops_a_name_hidden_in_nested_tool_output(world):
         ({"authority": "curiosity"}, "authority"),
         ({"categories": frozenset({"medical"})}, "data"),
         ({"lookback_days": 365}, "further back"),
-        ({"sources": 1}, "sources"),
+        ({"sources": 0}, "sources"),
         ({"score": 20}, "too low"),
         ({"reason": "  "}, "reason"),
         ({"lookback_days": None}, "could not be checked"),
@@ -280,6 +289,14 @@ def test_reveal_cannot_be_self_approved(world):
     reveal = world.reveals.request(world.ask(actor=both))
     with pytest.raises(Refused, match="your own"):
         world.reveals.decide(reveal.reveal_id, both, True)
+
+
+def test_thin_evidence_needs_a_more_senior_approver(world):
+    reveal = world.reveals.request(world.ask(sources=1))
+    with pytest.raises(Refused, match="may not approve"):
+        world.reveals.decide(reveal.reveal_id, SUPERVISOR, True)
+    officer = Principal("officer-1", frozenset({"privacy_officer"}))
+    assert world.reveals.decide(reveal.reveal_id, officer, True).status == "approved"
 
 
 def test_reveal_is_only_for_the_person_who_asked(world):

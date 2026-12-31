@@ -56,6 +56,7 @@ class Decision:
     outcome: Outcome
     reasons: tuple[str, ...]
     policy_version: str
+    approver_roles: frozenset[str] = frozenset()
 
 
 class PolicyError(ValueError):
@@ -75,6 +76,8 @@ class Policy:
                         raise PolicyError(f"Action '{name}' has no {required}")
                 if self.protected & set(rule["categories"]):
                     raise PolicyError(f"Action '{name}' allows a protected category")
+                if "escalate_below_sources" in rule and not rule.get("escalate_to_roles"):
+                    raise PolicyError(f"Action '{name}' does not say who to escalate to")
         except (KeyError, TypeError, AttributeError) as error:
             raise PolicyError(f"Incomplete policy: {error}") from error
         self.categories = frozenset(c for rule in self._actions.values() for c in rule["categories"])
@@ -93,9 +96,16 @@ class Policy:
             problems = ["The request could not be checked"]
         if problems:
             return Decision(Outcome.DENY, tuple(problems), self.version)
-        if self._actions[request.action].get("approver_roles"):
-            return Decision(Outcome.NEEDS_APPROVAL, ("A person must decide this",), self.version)
+        approvers, reason = self._approvers(self._actions[request.action], request)
+        if approvers:
+            return Decision(Outcome.NEEDS_APPROVAL, (reason,), self.version, approvers)
         return Decision(Outcome.ALLOW, ("Within authority and proportionate",), self.version)
+
+    @staticmethod
+    def _approvers(rule: Mapping[str, Any], r: Request) -> tuple[frozenset[str], str]:
+        if r.sources < rule.get("escalate_below_sources", 0):
+            return frozenset(rule["escalate_to_roles"]), "Thin evidence, so a more senior person must decide"
+        return frozenset(rule.get("approver_roles", ())), "A person must decide this"
 
     def _problems(self, r: Request) -> list[str]:
         rule = self._actions.get(r.action)

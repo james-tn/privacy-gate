@@ -29,6 +29,7 @@ class Reveal:
     reveal_id: str
     request: Request
     requested_at: datetime
+    approver_roles: frozenset[str]
     status: str = "pending"
     decided_by: str = ""
     expires_at: datetime | None = None
@@ -79,8 +80,7 @@ class RevealService:
         self._second_opinion, self._clock = second_opinion, clock
         self._grant = timedelta(minutes=policy.setting(self.ACTION, "grant_minutes", 60))
         self._wait = timedelta(hours=policy.setting(self.ACTION, "decide_within_hours", 24))
-        self._approvers = frozenset(policy.setting(self.ACTION, "approver_roles", ()))
-        if not self._approvers:
+        if not policy.setting(self.ACTION, "approver_roles"):
             raise ValueError("The reveal action must name approver_roles")
 
     def request(self, request: Request) -> Reveal:
@@ -89,7 +89,7 @@ class RevealService:
         self._log("reveal.requested", request, request.actor, decision, request.reason)
         if decision.outcome is Outcome.DENY:
             raise Refused(*decision.reasons)
-        reveal = Reveal(secrets.token_urlsafe(16), request, self._clock(), version=1)
+        reveal = Reveal(secrets.token_urlsafe(16), request, self._clock(), decision.approver_roles, version=1)
         self._store.save(reveal, 0)
         return reveal
 
@@ -98,7 +98,7 @@ class RevealService:
         problem = None
         if reveal.status != "pending":
             problem = "This request has already been decided"
-        elif not self._approvers & approver.roles:
+        elif not reveal.approver_roles & approver.roles:
             problem = "This role may not approve a reveal"
         elif approver.subject == reveal.request.actor.subject:
             problem = "You cannot approve your own request"

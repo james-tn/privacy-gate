@@ -98,11 +98,20 @@ class IdentityScanner:
             hits.extend(Hit(kind, m.start(), m.end()) for m in pattern.finditer(text))
         return sorted(hits, key=lambda h: (h.start, -h.end))
 
-    def redact(self, text: str, replacement: str = "[removed]") -> tuple[str, int]:
+    def redact(self, text: str, replacement: str = "[removed]", about: Person | None = None) -> tuple[str, int]:
+        """Remove identities. If you know who the text is `about`, their first or
+        last name is removed on its own too, when it starts with a capital."""
         text = clean(text)
+        hits = self.find(text)
+        if about:
+            alone = {word for name in about.names for word in _words(name) if len(word) > 1}
+            for m in _WORD.finditer(text):
+                if m.group()[0].isupper() and _fold(m.group()) in alone:
+                    hits.append(Hit("name", m.start(), m.end()))
+            hits.sort(key=lambda h: (h.start, -h.end))
         out: list[str] = []
         position = count = 0
-        for hit in self.find(text):
+        for hit in hits:
             if hit.end <= position:
                 continue
             out += [text[position : max(position, hit.start)], replacement]

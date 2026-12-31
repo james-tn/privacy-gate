@@ -34,7 +34,7 @@ Audit trail intact: True
 | Part | What it does |
 | --- | --- |
 | `Intake` | Lets through only the fields you list, swaps the person for a token, and removes names from free text. Protected activity is dropped here. |
-| `Policy` | Decides from a file you can read: role, legal authority, purpose, data used, lookback, evidence. Anything not listed is refused. |
+| `Policy` | Decides from a file you can read: role, legal authority, purpose, data used, lookback, evidence. Thin evidence can go to a more senior approver. Anything not listed is refused. |
 | `AgentGuard` | Checks questions, tool results, answers and traces for names. |
 | `RevealService` | Handles the request, the second person's approval, the time limit and the opening. |
 | `AuditLog` | Records every step without names, and shows if an entry was changed. |
@@ -70,7 +70,8 @@ Audit trail intact: True
   still personal data.
 - **It finds known people, not strangers.** The scanner knows your directory plus
   email, US phone and US Social Security patterns. It misses nicknames, misspellings
-  and spaced-out letters.
+  and spaced-out letters. A first name on its own is removed only when it belongs to
+  the person the record is about, so "told Maria" stays.
 - **It does not judge whether a review is fair or lawful.** You write the policy,
   and your privacy and legal teams should own it.
 
