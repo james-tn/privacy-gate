@@ -13,8 +13,8 @@ import time
 
 from privacy_gate import Directory, IdentityScanner, Person
 
-FIRST = "Aisha Benjamin Carmen Daniel Elena Fatima Grace Hassan Ines Javier Karen Liam Margaret Nikhil Olga Pablo Quinn Rosa Samuel Tamara Uma Victor Wei Ximena Yusuf Zoe José Zoë Seán Chloé".split()
-LAST = "Abbott Banerjee Castillo Dixon Edwards Farouk Gallagher Hernandez Ito Johnson Khan Larsen Mbeki Navarro O'Brien Peña Qureshi Rodriguez Smith-Jones Tanaka Ueda Vargas Williams Xu Yamamoto Zimmerman Müller Søndergaard Nguyen D'Souza Adeyemi Brooks Chandra Delgado Eze Fischer Guerrero Huang Iyer Jensen Kovacs Lopez Mehta Novak Okafor Petrov Reyes Sato Torres Usman Vasquez Walker Young Zhang".split()
+FIRST = ["Aisha", "Benjamin", "Carmen", "Daniel", "Elena", "Fatima", "Grace", "Hassan", "Ines", "Javier", "Karen", "Liam", "Margaret", "Nikhil", "Olga", "Pablo", "Quinn", "Rosa", "Samuel", "Tamara", "Uma", "Victor", "Wei", "Ximena", "Yusuf", "Zoe", "José", "Zoë", "Seán", "Chloé"]
+LAST = ["Abbott", "Banerjee", "Castillo", "Dixon", "Edwards", "Farouk", "Gallagher", "Hernandez", "Ito", "Johnson", "Khan", "Larsen", "Mbeki", "Navarro", "O'Brien", "Peña", "Qureshi", "Rodriguez", "Smith-Jones", "Tanaka", "Ueda", "Vargas", "Williams", "Xu", "Yamamoto", "Zimmerman", "Müller", "Søndergaard", "Nguyen", "D'Souza", "Adeyemi", "Brooks", "Chandra", "Delgado", "Eze", "Fischer", "Guerrero", "Huang", "Iyer", "Jensen", "Kovacs", "Lopez", "Mehta", "Novak", "Okafor", "Petrov", "Reyes", "Sato", "Torres", "Usman", "Vasquez", "Walker", "Young", "Zhang"]
 NICKNAMES = {"Benjamin": "Ben", "Daniel": "Dan", "Margaret": "Peggy", "Samuel": "Sam", "Victor": "Vic", "Karen": "Kaz"}
 
 CAUGHT = {

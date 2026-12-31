@@ -29,11 +29,13 @@ class AuditLog:
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
         last_hash: str = GENESIS,
         next_sequence: int = 1,
+        keep: bool = True,
     ) -> None:
+        """`keep` holds entries in memory as well. Turn it off in a long-running service."""
         self.entries: list[dict[str, Any]] = []
         self._sink, self._clock = sink, clock
         self._last, self._next = last_hash, next_sequence
-        self._lock = threading.Lock()
+        self._keep, self._lock = keep, threading.RLock()
 
     def record(self, event: str, **fields: Any) -> dict[str, Any]:
         """Write an entry. If the sink fails this raises, and the caller must stop."""
@@ -48,7 +50,8 @@ class AuditLog:
             entry["hash"] = _digest(entry)
             if self._sink:
                 self._sink(entry)
-            self.entries.append(entry)
+            if self._keep:
+                self.entries.append(entry)
             self._last, self._next = entry["hash"], self._next + 1
         return entry
 
