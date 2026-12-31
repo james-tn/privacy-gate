@@ -1,6 +1,6 @@
 # Privacy Gate
 
-**The AI never learns your name until a human decides it must.**
+**The AI never learns your name. No person does either, until two people agree they must.**
 
 Privacy Gate sits between your records and your AI agents. Agents work on tokens
 such as `P-7K2QX-M4T9B`. A person's name comes back only when someone with the
