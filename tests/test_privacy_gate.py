@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -145,7 +146,9 @@ def test_intake_hides_the_person_everywhere(world):
         },
     )
     assert world.scanner.find(repr(safe)) == []
-    assert safe["note"].count("[removed]") == 3
+    dana, jose = world.names.token_for(DANA), world.names.token_for(JOSE)
+    assert safe["token"] == dana
+    assert safe["note"] == f"{dana} ({dana}) says {jose} approved it"
     assert safe["hour"] == "night"
     assert "home_address" not in safe
 
@@ -154,7 +157,21 @@ def test_intake_removes_a_first_name_used_alone(world):
     safe = world.intake.accept(
         "expenses", {"employee": "104233", "kind": "expense", "note": "Dana left early. OKAFOR'S desk. Told Maria."}
     )
-    assert safe["note"] == "[removed] left early. [removed]'S desk. Told Maria."
+    dana = world.names.token_for(DANA)
+    assert safe["note"] == f"{dana} left early. {dana}'S desk. Told Maria."
+
+
+def test_someone_the_gate_cannot_be_sure_about_is_removed_not_given_a_token():
+    namesake = Person("999999", ("Dana Okafor",))
+    scanner = IdentityScanner(Directory([DANA, JOSE, namesake]))
+    text, _ = scanner.redact("Dana Okafor and José Peña. Call 212-555-0142.", token=lambda person: f"<{person.person_id}>")
+    assert text == f"[removed] and <{JOSE.person_id}>. Call [removed]."
+
+
+def test_tokens_in_text_can_be_turned_off(world):
+    source = Source("expenses", "employee", category="expense", text=frozenset({"note"}))
+    intake = Intake(world.policy, world.directory, world.names, world.scanner, world.audit, [source], tokens_in_text=False)
+    assert intake.accept("expenses", {"employee": "104233", "note": "Dana Okafor's room"})["note"] == "[removed]'s room"
 
 
 def test_protected_activity_never_enters_and_is_not_attributed(world):
@@ -224,6 +241,15 @@ def test_asking_about_a_named_person_is_refused_not_answered(world):
     reply = world.guard.question("Is Dana Okafor under review?")
     assert reply and world.names.token_for(DANA) not in reply
     assert world.guard.question("Why is case C-1 a priority?") is None
+
+
+def test_a_refusal_need_not_show_who_is_in_the_directory(world):
+    plain, even = world.guard, AgentGuard(world.scanner, world.audit, only=re.compile(r"\AWhy is case C-\d+ a priority\?\Z"))
+    known, stranger = "Is Dana Okafor under review?", "Is Nobody Special under review?"
+    assert plain.question(known) and plain.question(stranger) is None  # the difference gives Dana away
+    assert even.question(known) == even.question(stranger) is not None
+    assert even.question("Why is case C-1 a priority?") is None
+    assert even.question("Is Dana Okafor behind case C-1?") == even.question("Is Nobody Special behind case C-1?") is not None
 
 
 def test_guard_stops_a_name_hidden_in_nested_tool_output(world):

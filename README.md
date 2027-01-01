@@ -20,7 +20,7 @@ python examples/expense_review.py
 ```
 
 ```
-The agent sees:    {'token': 'P-...', 'source': 'claims', 'category': 'expense', 'amount': 412.0, 'note': "[removed]'s hotel"}
+The agent sees:    {'token': 'P-0R5BN-8F2TR', 'source': 'claims', 'category': 'expense', 'amount': 412.0, 'note': "P-0R5BN-8F2TR's hotel"}
 Union record:      None
 The agent says:    The same hotel was claimed twice
 Asked by name:     I can't look people up by name, because my answer would show who is behind a case. ...
@@ -33,9 +33,9 @@ Audit trail intact: True
 
 | Part | What it does |
 | --- | --- |
-| `Intake` | Lets through only the fields you list, swaps the person for a token, and removes names from free text. Protected activity is dropped here. |
+| `Intake` | Lets through only the fields you list, swaps the person for a token, and does the same for names in free text. Anyone it can't be sure about is removed. Protected activity is dropped here. |
 | `Policy` | Decides from a file you can read: role, legal authority, purpose, data used, lookback, evidence. Thin evidence can go to a more senior approver. Anything not listed is refused. |
-| `AgentGuard` | Checks questions, tool results, answers and traces for names. |
+| `AgentGuard` | Checks questions, tool results, answers and traces for names. Set `only` to the questions you allow, or its refusals will show who is in your directory. |
 | `RevealService` | Handles the request, the second person's approval, the time limit and the opening. |
 | `AuditLog` | Records every step without names, and shows if an entry was changed. |
 | `suppress_small` | Hides small groups in totals, including ones you could work out by subtraction. |
@@ -74,6 +74,12 @@ Audit trail intact: True
   the person the record is about, so "told Maria" stays.
 - **It does not judge whether a review is fair or lawful.** You write the policy,
   and your privacy and legal teams should own it.
+
+## Does it keep names out of the logs?
+
+We built one agent eight ways on Microsoft Foundry and searched every log row for every name. Switching off content
+recording did not keep names out. This library did, with no loss of correct answers once names in notes became tokens
+instead of being deleted. [See the test, its limits and how to run it.](evals/foundry_names/README.md)
 
 ## Tests and measurements
 

@@ -47,10 +47,15 @@ class Intake:
         scanner: IdentityScanner,
         audit: AuditLog,
         sources: Iterable[Source],
+        *,
+        tokens_in_text: bool = True,
     ) -> None:
+        """`tokens_in_text` puts tokens in place of names in free text, so an agent can still tell who shared a
+        room. Turn it off to remove names outright. In our test that cut correct answers from 60 of 60 to 34."""
         self._policy, self._directory, self._pseudonymiser = policy, directory, pseudonymiser
         self._scanner, self._audit = scanner, audit
         self._sources = {s.name: s for s in sources}
+        self._token = pseudonymiser.token_for if tokens_in_text else None
 
     def accept(self, source_name: str, record: Mapping[str, Any]) -> dict[str, Any] | None:
         """Return the safe record, or None if it was protected activity."""
@@ -85,7 +90,7 @@ class Intake:
                 safe[name] = value
         for name in source.text:
             if name in record:
-                safe[name], _ = self._scanner.redact(str(record[name]), about=person)
+                safe[name], _ = self._scanner.redact(str(record[name]), about=person, token=self._token)
         return safe
 
     def _reject(self, source: Source, reason: str) -> Rejected:

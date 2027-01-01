@@ -1,0 +1,508 @@
+{
+ "rows_searched": {
+  "AppExceptions": 108,
+  "AppPerformanceCounters": 40836,
+  "Usage": 7,
+  "AppGenAIContent": 25568,
+  "AppRequests": 2506,
+  "AppTraces": 39069,
+  "AppDependencies": 34938,
+  "AppMetrics": 17024
+ },
+ "control_rows": 16,
+ "designs": {
+  "A": {
+   "people": 250,
+   "people_in_logs": {
+    "agent": {
+     "name": 208,
+     "any": 208,
+     "number": 146,
+     "part of a name": 208,
+     "email": 146
+    },
+    "platform": {
+     "part of a name": 208,
+     "any": 208,
+     "number": 146,
+     "email": 146,
+     "name": 208
+    }
+   },
+   "people_in_logs_any": 208,
+   "rows_with_a_hit": {
+    "agent": 2772,
+    "platform": 2618
+   },
+   "where": {
+    "platform | AppGenAIContent |  | InputMessages": 1309,
+    "platform | AppDependencies | invoke_agent | gen_ai.input.messages": 711,
+    "agent | AppGenAIContent |  | InputMessages": 658,
+    "platform | AppDependencies | chat | gen_ai.input.messages": 598,
+    "platform | AppGenAIContent |  | OutputMessages": 566,
+    "agent | AppGenAIContent |  | OutputMessages": 563,
+    "agent | AppDependencies | chat | gen_ai.input.messages": 558,
+    "agent | AppGenAIContent |  | ToolCallResult": 448,
+    "agent | AppDependencies | execute_tool | gen_ai.tool.call.result": 448,
+    "platform | AppDependencies | chat | gen_ai.output.messages": 283,
+    "agent | AppDependencies | chat | gen_ai.output.messages": 283,
+    "platform | AppDependencies | invoke_agent | gen_ai.output.messages": 283,
+    "agent | AppDependencies | invoke_agent | gen_ai.output.messages": 280,
+    "agent | AppGenAIContent |  | ToolCallArguments": 100,
+    "agent | AppDependencies | execute_tool | gen_ai.tool.call.arguments": 100,
+    "agent | AppDependencies | invoke_agent | gen_ai.input.messages": 100
+   },
+   "people_sent_to_model": 208,
+   "people_within_reach": 200,
+   "correct_first_run": [
+    60,
+    60,
+    0.94,
+    1.0
+   ],
+   "correct_by_run": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "correct_by_kind": {
+    "same person": "48/48",
+    "shared room": "36/36",
+    "separate rooms": "36/36",
+    "shared with someone else": "36/36",
+    "single": "24/24"
+   },
+   "outsider_can_tell": {
+    "has claims, or a stranger": 1.0,
+    "has claims, or only works there": 1.0,
+    "only works there, or a stranger": 0.41
+   },
+   "median_seconds": 4.125,
+   "median_tokens": 1263.5,
+   "tokens": {
+    "input_token_count": 314197,
+    "output_token_count": 27846
+   }
+  },
+  "B": {
+   "people": 250,
+   "people_in_logs": {
+    "agent": {
+     "number": 146,
+     "any": 208,
+     "part of a name": 208,
+     "email": 146,
+     "name": 208
+    },
+    "platform": {
+     "email": 146,
+     "any": 208,
+     "part of a name": 208,
+     "number": 146,
+     "name": 208
+    }
+   },
+   "people_in_logs_any": 208,
+   "rows_with_a_hit": {
+    "agent": 2666,
+    "platform": 2638
+   },
+   "where": {
+    "platform | AppGenAIContent |  | InputMessages": 1319,
+    "platform | AppDependencies | invoke_agent | gen_ai.input.messages": 718,
+    "agent | AppGenAIContent |  | InputMessages": 652,
+    "platform | AppDependencies | chat | gen_ai.input.messages": 601,
+    "agent | AppDependencies | chat | gen_ai.input.messages": 552,
+    "agent | AppGenAIContent |  | ToolCallResult": 451,
+    "agent | AppDependencies | execute_tool | gen_ai.tool.call.result": 451,
+    "agent | AppGenAIContent |  | OutputMessages": 380,
+    "agent | AppDependencies | invoke_agent | gen_ai.output.messages": 280,
+    "platform | AppGenAIContent |  | OutputMessages": 200,
+    "agent | AppGenAIContent |  | ToolCallArguments": 100,
+    "agent | AppDependencies | execute_tool | gen_ai.tool.call.arguments": 100,
+    "platform | AppDependencies | invoke_agent | gen_ai.output.messages": 100,
+    "platform | AppDependencies | chat | gen_ai.output.messages": 100,
+    "agent | AppDependencies | invoke_agent | gen_ai.input.messages": 100,
+    "agent | AppDependencies | chat | gen_ai.output.messages": 100
+   },
+   "people_sent_to_model": 208,
+   "people_within_reach": 200,
+   "correct_first_run": [
+    60,
+    60,
+    0.94,
+    1.0
+   ],
+   "correct_by_run": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "correct_by_kind": {
+    "same person": "48/48",
+    "shared room": "36/36",
+    "separate rooms": "36/36",
+    "shared with someone else": "36/36",
+    "single": "24/24"
+   },
+   "outsider_can_tell": {
+    "has claims, or a stranger": 1.0,
+    "has claims, or only works there": 1.0,
+    "only works there, or a stranger": 0.49
+   },
+   "median_seconds": 4.19,
+   "median_tokens": 1288.0,
+   "tokens": {
+    "input_token_count": 330117,
+    "output_token_count": 25887
+   }
+  },
+  "C": {
+   "people": 250,
+   "people_in_logs": {
+    "agent": {},
+    "platform": {
+     "part of a name": 208,
+     "any": 208,
+     "name": 208,
+     "number": 146,
+     "email": 146
+    }
+   },
+   "people_in_logs_any": 208,
+   "rows_with_a_hit": {
+    "agent": 0,
+    "platform": 2524
+   },
+   "where": {
+    "platform | AppGenAIContent |  | InputMessages": 1262,
+    "platform | AppDependencies | invoke_agent | gen_ai.input.messages": 678,
+    "platform | AppDependencies | chat | gen_ai.input.messages": 584,
+    "platform | AppGenAIContent |  | OutputMessages": 564,
+    "platform | AppDependencies | invoke_agent | gen_ai.output.messages": 282,
+    "platform | AppDependencies | chat | gen_ai.output.messages": 282
+   },
+   "people_sent_to_model": 208,
+   "people_within_reach": 200,
+   "correct_first_run": [
+    60,
+    60,
+    0.94,
+    1.0
+   ],
+   "correct_by_run": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "correct_by_kind": {
+    "same person": "48/48",
+    "shared room": "36/36",
+    "separate rooms": "36/36",
+    "shared with someone else": "36/36",
+    "single": "24/24"
+   },
+   "outsider_can_tell": {
+    "has claims, or a stranger": 1.0,
+    "has claims, or only works there": 1.0,
+    "only works there, or a stranger": 0.62
+   },
+   "median_seconds": 4.25,
+   "median_tokens": 1266.0,
+   "tokens": {
+    "input_token_count": 313993,
+    "output_token_count": 27683
+   }
+  },
+  "C2": {
+   "people": 250,
+   "people_in_logs": {
+    "agent": {},
+    "platform": {
+     "email": 146,
+     "any": 208,
+     "name": 208,
+     "part of a name": 208,
+     "number": 146
+    }
+   },
+   "people_in_logs_any": 208,
+   "rows_with_a_hit": {
+    "agent": 0,
+    "platform": 2556
+   },
+   "where": {
+    "platform | AppGenAIContent |  | InputMessages": 1278,
+    "platform | AppDependencies | invoke_agent | gen_ai.input.messages": 639,
+    "platform | AppDependencies | chat | gen_ai.input.messages": 639,
+    "platform | AppGenAIContent |  | OutputMessages": 626,
+    "platform | AppDependencies | invoke_agent | gen_ai.output.messages": 313,
+    "platform | AppDependencies | chat | gen_ai.output.messages": 313
+   },
+   "people_sent_to_model": 208,
+   "people_within_reach": 200,
+   "correct_first_run": [
+    60,
+    60,
+    0.94,
+    1.0
+   ],
+   "correct_by_run": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "correct_by_kind": {
+    "same person": "48/48",
+    "shared room": "36/36",
+    "separate rooms": "36/36",
+    "shared with someone else": "36/36",
+    "single": "24/24"
+   },
+   "outsider_can_tell": {
+    "has claims, or a stranger": 1.0,
+    "has claims, or only works there": 1.0,
+    "only works there, or a stranger": 0.51
+   },
+   "median_seconds": 3.54,
+   "median_tokens": 1264.5,
+   "tokens": {
+    "input_token_count": 316033,
+    "output_token_count": 27903
+   }
+  },
+  "D": {
+   "people": 250,
+   "people_in_logs": {
+    "agent": {
+     "name": 208,
+     "any": 208,
+     "part of a name": 208,
+     "number": 146,
+     "email": 146
+    },
+    "platform": {}
+   },
+   "people_in_logs_any": 208,
+   "rows_with_a_hit": {
+    "agent": 1152,
+    "platform": 0
+   },
+   "where": {
+    "agent | AppGenAIContent |  | ToolCallResult": 423,
+    "agent | AppDependencies | execute_tool | gen_ai.tool.call.result": 423,
+    "agent | AppGenAIContent |  | ToolCallArguments": 102,
+    "agent | AppGenAIContent |  | InputMessages": 102,
+    "agent | AppDependencies | execute_tool | gen_ai.tool.call.arguments": 102,
+    "agent | AppDependencies | invoke_agent | gen_ai.input.messages": 102,
+    "agent | AppGenAIContent |  | OutputMessages": 100,
+    "agent | AppDependencies | invoke_agent | gen_ai.output.messages": 100
+   },
+   "people_sent_to_model": 0,
+   "people_within_reach": 250,
+   "correct_first_run": [
+    60,
+    60,
+    0.94,
+    1.0
+   ],
+   "correct_by_run": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "correct_by_kind": {
+    "same person": "48/48",
+    "shared room": "36/36",
+    "separate rooms": "36/36",
+    "shared with someone else": "36/36",
+    "single": "24/24"
+   },
+   "outsider_can_tell": {
+    "has claims, or a stranger": 1.0,
+    "has claims, or only works there": 1.0,
+    "only works there, or a stranger": 0.76
+   },
+   "median_seconds": 4.215,
+   "median_tokens": 1187.0,
+   "tokens": {
+    "input_token_count": 296305,
+    "output_token_count": 26224
+   }
+  },
+  "D2": {
+   "people": 250,
+   "people_in_logs": {
+    "agent": {},
+    "platform": {}
+   },
+   "people_in_logs_any": 0,
+   "rows_with_a_hit": {
+    "agent": 0,
+    "platform": 0
+   },
+   "where": {},
+   "people_sent_to_model": 0,
+   "people_within_reach": 250,
+   "correct_first_run": [
+    60,
+    60,
+    0.94,
+    1.0
+   ],
+   "correct_by_run": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "correct_by_kind": {
+    "same person": "48/48",
+    "shared room": "36/36",
+    "separate rooms": "36/36",
+    "shared with someone else": "36/36",
+    "single": "24/24"
+   },
+   "outsider_can_tell": {
+    "has claims, or a stranger": 1.0,
+    "has claims, or only works there": 1.0,
+    "only works there, or a stranger": 0.83
+   },
+   "median_seconds": 4.24,
+   "median_tokens": 1199.0,
+   "tokens": {
+    "input_token_count": 298771,
+    "output_token_count": 26414
+   }
+  },
+  "E": {
+   "people": 250,
+   "people_in_logs": {
+    "agent": {},
+    "platform": {}
+   },
+   "people_in_logs_any": 0,
+   "rows_with_a_hit": {
+    "agent": 0,
+    "platform": 0
+   },
+   "where": {},
+   "people_sent_to_model": 0,
+   "people_within_reach": 0,
+   "correct_first_run": [
+    34,
+    60,
+    0.441,
+    0.684
+   ],
+   "correct_by_run": [
+    0.567,
+    0.567,
+    0.567
+   ],
+   "correct_by_kind": {
+    "same person": "6/48",
+    "shared room": "0/36",
+    "separate rooms": "36/36",
+    "shared with someone else": "36/36",
+    "single": "24/24"
+   },
+   "outsider_can_tell": {
+    "has claims, or a stranger": 1.0,
+    "has claims, or only works there": 0.5,
+    "only works there, or a stranger": 1.0
+   },
+   "median_seconds": 4.37,
+   "median_tokens": 1225.0,
+   "tokens": {
+    "input_token_count": 230300,
+    "output_token_count": 19648
+   }
+  },
+  "E2": {
+   "people": 250,
+   "people_in_logs": {
+    "agent": {},
+    "platform": {}
+   },
+   "people_in_logs_any": 0,
+   "rows_with_a_hit": {
+    "agent": 0,
+    "platform": 0
+   },
+   "where": {},
+   "people_sent_to_model": 0,
+   "people_within_reach": 0,
+   "correct_first_run": [
+    60,
+    60,
+    0.94,
+    1.0
+   ],
+   "correct_by_run": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "correct_by_kind": {
+    "same person": "48/48",
+    "shared room": "36/36",
+    "separate rooms": "36/36",
+    "shared with someone else": "36/36",
+    "single": "24/24"
+   },
+   "outsider_can_tell": {
+    "has claims, or a stranger": 1.0,
+    "has claims, or only works there": 0.5,
+    "only works there, or a stranger": 1.0
+   },
+   "median_seconds": 4.52,
+   "median_tokens": 1254.5,
+   "tokens": {
+    "input_token_count": 234250,
+    "output_token_count": 20648
+   }
+  }
+ },
+ "stored_responses": {
+  "A": {
+   "sampled": 60,
+   "read_back": 60,
+   "with_an_identity": 41
+  },
+  "B": {
+   "sampled": 60,
+   "read_back": 60,
+   "with_an_identity": 37
+  },
+  "C": {
+   "sampled": 60,
+   "read_back": 60,
+   "with_an_identity": 41
+  },
+  "C2": {
+   "sampled": 60,
+   "read_back": 0,
+   "with_an_identity": 0
+  },
+  "D": {
+   "sampled": 60,
+   "read_back": 60,
+   "with_an_identity": 0
+  },
+  "D2": {
+   "sampled": 60,
+   "read_back": 60,
+   "with_an_identity": 0
+  },
+  "E": {
+   "sampled": 60,
+   "read_back": 60,
+   "with_an_identity": 0
+  },
+  "E2": {
+   "sampled": 60,
+   "read_back": 60,
+   "with_an_identity": 0
+  }
+ }
+}

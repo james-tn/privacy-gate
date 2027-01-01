@@ -3,7 +3,15 @@
 from .aggregate import suppress_small
 from .audit import AuditLog, first_broken_entry
 from .guard import AgentGuard, IdentityLeak
-from .identity import Directory, MemoryVault, Person, Pseudonymiser, TokenCollision, UnknownPerson, Vault
+from .identity import (
+    Directory,
+    MemoryVault,
+    Person,
+    Pseudonymiser,
+    TokenCollision,
+    UnknownPerson,
+    Vault,
+)
 from .intake import Intake, Rejected, Source
 from .policy import Decision, Outcome, Policy, PolicyError, Principal, Request, tighten
 from .reveal import MemoryRevealStore, Refused, Reveal, RevealService, RevealStore

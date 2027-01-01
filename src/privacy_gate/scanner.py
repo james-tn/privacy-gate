@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -59,61 +59,84 @@ class Hit:
     end: int
 
 
+def _position(found: tuple[Hit, Person | None]) -> tuple[int, int]:
+    return found[0].start, -found[0].end
+
+
 class IdentityScanner:
     def __init__(self, people: Iterable[Person], *, surnames: bool = False) -> None:
         self._index: dict[tuple[str, ...], str] = {}
+        self._owner: dict[tuple[str, ...], Person | None] = {}  # None when two people are written the same way
+
+        def add(written: tuple[str, ...], kind: str, person: Person) -> None:
+            self._index[written] = kind
+            self._owner[written] = person if self._owner.get(written, person) == person else None
+
         for person in people:
             for name in person.names:
                 *given, surname = [_words(part) for part in name.split()] or [()]
-                if surname and surnames:
-                    self._index.setdefault(surname, "surname")
+                if surname and surnames and self._index.get(surname, "surname") == "surname":
+                    add(surname, "surname", person)
                 if not given or not surname:
                     continue
                 first = tuple(word for part in given for word in part)
                 # "O'Brien" is also written "OBrien", so index both.
                 for last in {surname, ("".join(surname),)}:
-                    self._index[(*first, *last)] = "name"
-                    self._index[(*last, *first)] = "name"
-                self._index[("".join((*first, *surname)),)] = "name"
+                    add((*first, *last), "name", person)
+                    add((*last, *first), "name", person)
+                add(("".join((*first, *surname)),), "name", person)
             for identifier in (person.person_id, *person.identifiers):
                 parts = _words(identifier)
                 if parts:
-                    self._index[parts] = "identifier"
+                    add(parts, "identifier", person)
         self._longest = max(map(len, self._index), default=0)
 
     def find(self, text: str) -> list[Hit]:
+        return [hit for hit, _ in self._find(text)]
+
+    def _find(self, text: str) -> list[tuple[Hit, Person | None]]:
         text = clean(text)
         words = [(_fold(m.group()), m.start(), m.end()) for m in _WORD.finditer(text)]
-        hits: list[Hit] = []
+        hits: list[tuple[Hit, Person | None]] = []
         i = 0
         while i < len(words):
             for size in range(min(self._longest, len(words) - i), 0, -1):
-                kind = self._index.get(tuple(w[0] for w in words[i : i + size]))
-                if kind:
-                    hits.append(Hit(kind, words[i][1], words[i + size - 1][2]))
+                written = tuple(w[0] for w in words[i : i + size])
+                if kind := self._index.get(written):
+                    hits.append((Hit(kind, words[i][1], words[i + size - 1][2]), self._owner[written]))
                     i += size - 1
                     break
             i += 1
         for kind, pattern in _PATTERNS.items():
-            hits.extend(Hit(kind, m.start(), m.end()) for m in pattern.finditer(text))
-        return sorted(hits, key=lambda h: (h.start, -h.end))
+            hits.extend((Hit(kind, m.start(), m.end()), None) for m in pattern.finditer(text))
+        return sorted(hits, key=_position)
 
-    def redact(self, text: str, replacement: str = "[removed]", about: Person | None = None) -> tuple[str, int]:
+    def redact(
+        self,
+        text: str,
+        replacement: str = "[removed]",
+        about: Person | None = None,
+        token: Callable[[Person], str] | None = None,
+    ) -> tuple[str, int]:
         """Remove identities. If you know who the text is `about`, their first or
-        last name is removed on its own too, when it starts with a capital."""
+        last name is removed on its own too, when it starts with a capital.
+
+        Give `token` to put a person's token in place of their name. Anyone it
+        cannot be sure about, such as two people with one name, is still removed.
+        """
         text = clean(text)
-        hits = self.find(text)
+        hits = self._find(text)
         if about:
             alone = {word for name in about.names for word in _words(name) if len(word) > 1}
             for m in _WORD.finditer(text):
                 if m.group()[0].isupper() and _fold(m.group()) in alone:
-                    hits.append(Hit("name", m.start(), m.end()))
-            hits.sort(key=lambda h: (h.start, -h.end))
+                    hits.append((Hit("name", m.start(), m.end()), about))
+            hits.sort(key=_position)
         out: list[str] = []
         position = count = 0
-        for hit in hits:
+        for hit, person in hits:
             if hit.end <= position:
                 continue
-            out += [text[position : max(position, hit.start)], replacement]
+            out += [text[position : max(position, hit.start)], token(person) if token and person else replacement]
             position, count = hit.end, count + 1
         return "".join(out) + text[position:], count

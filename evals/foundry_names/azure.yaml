@@ -1,0 +1,90 @@
+name: privacy-lab
+requiredVersions:
+    extensions:
+        azure.ai.agents: '>=1.2.0'
+infra:
+    provider: microsoft.foundry
+services:
+    ai-project:
+        host: azure.ai.project
+    names-a: &agent
+        host: azure.ai.agent
+        kind: hosted
+        name: names-a
+        description: Privacy lab, no protection. Invented people only.
+        project: agent-a
+        language: python
+        codeConfiguration: &code
+            runtime: python_3_13
+            entryPoint: main.py
+            dependencyResolution: remote_build
+        protocols: &protocols
+            - protocol: invocations
+              version: 1.0.0
+        env:
+            PYTHONNOUSERSITE: "1"
+            DESIGN: A
+        container: &container
+            resources:
+                cpu: "1"
+                memory: 2Gi
+        uses: &uses
+            - ai-project
+    names-b:
+        <<: *agent
+        name: names-b
+        description: Privacy lab, prompt rule. Invented people only.
+        project: agent-b
+        env:
+            PYTHONNOUSERSITE: "1"
+            DESIGN: B
+    names-c:
+        <<: *agent
+        name: names-c
+        description: Privacy lab, content recording off. Invented people only.
+        project: agent-c
+        env:
+            PYTHONNOUSERSITE: "1"
+            DESIGN: C
+            OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT: "false"
+    names-c2:
+        <<: *agent
+        name: names-c2
+        description: Privacy lab, content recording off and responses not stored. Invented people only.
+        project: agent-c2
+        env:
+            PYTHONNOUSERSITE: "1"
+            DESIGN: C2
+            OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT: "false"
+    names-d:
+        <<: *agent
+        name: names-d
+        description: Privacy lab, placeholders inside the agent. Invented people only.
+        project: agent-d
+        env:
+            PYTHONNOUSERSITE: "1"
+            DESIGN: D
+    names-d2:
+        <<: *agent
+        name: names-d2
+        description: Privacy lab, placeholders around the agent and inside each tool. Invented people only.
+        project: agent-d2
+        env:
+            PYTHONNOUSERSITE: "1"
+            DESIGN: D2
+    names-e:
+        <<: *agent
+        name: names-e
+        description: Privacy lab, gate outside the agent. Invented people only.
+        project: agent-e
+        env:
+            PYTHONNOUSERSITE: "1"
+            DESIGN: E
+    names-e2:
+        <<: *agent
+        name: names-e2
+        description: Privacy lab, gate outside the agent, tokens for colleagues too. Invented people only.
+        project: agent-e2
+        env:
+            PYTHONNOUSERSITE: "1"
+            DESIGN: E2

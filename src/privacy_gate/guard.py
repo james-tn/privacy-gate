@@ -6,6 +6,7 @@ whatever your tracing library exports. Traces are a second copy of the chat.
 
 from __future__ import annotations
 
+import re
 from typing import TypeVar
 
 from .audit import AuditLog
@@ -25,8 +26,14 @@ NAMED_PERSON_REPLY = (
 
 
 class AgentGuard:
-    def __init__(self, scanner: IdentityScanner, audit: AuditLog) -> None:
-        self._scanner, self._audit = scanner, audit
+    def __init__(self, scanner: IdentityScanner, audit: AuditLog, only: re.Pattern[str] | None = None) -> None:
+        r"""`only` is a pattern for the questions you allow. Everything else gets the same refusal.
+
+        Without it, a refusal shows that the person asked about is in your directory, because questions about
+        strangers are let through. Match the whole question, as in r"\AReview claim C\d+\Z". A looser pattern
+        still gives people away: "Is Dana behind C-1?" is refused, but the same question about a stranger is not.
+        """
+        self._scanner, self._audit, self._only = scanner, audit, only
 
     def question(self, text: str) -> str | None:
         """Return a refusal if someone asks about a named person, otherwise None.
@@ -34,9 +41,10 @@ class AgentGuard:
         Do not swap the name for a token here. Answering "that is P-7K2" is a
         lookup service, and it undoes the pseudonyms one question at a time.
         """
-        if not self._scanner.find(text):
+        if self._scanner.find(text):
+            self._audit.record("guard.named_person_asked")
+        elif self._only is None or self._only.search(text):
             return None
-        self._audit.record("guard.named_person_asked")
         return NAMED_PERSON_REPLY
 
     def check(self, point: str, value: T) -> T:
