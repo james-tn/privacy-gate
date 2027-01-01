@@ -50,6 +50,24 @@ same 150 questions; all 150 got the same reply, and all 60 real reviews were let
 When we asked only for a claim number somewhere in it, "Is <name> behind claim C1001?" was still refused for all 100 employees and
 for none of the 50 strangers.
 
+## Can it still contact the right people?
+
+Two more agents reviewed the same kind of claims and sent a notice to everyone whose claim was part of a duplicate. **F0** works with
+names. **F** works with tokens and hands each notice to the library's `Courier`, which runs outside the agent with the list of names.
+In this test that was our own machine, not a separate Azure service.
+
+| | F0, names | F, tokens and a courier |
+| --- | --- | --- |
+| Reviews where exactly the right people were contacted | 60 of 60 | 60 of 60 |
+| Notices sent in three runs | 120 | 120 |
+| People in the agent's own traces, of 108 who came up | 108 | 0 |
+| People in Foundry's traces | 108 | 0 |
+
+All three runs scored the same. 23,322 more log rows were searched.
+
+We then forged requests to the courier, as a hijacked agent might: 14,940 that named someone outside the case, and 15,000 with our own
+wording. It delivered none. Those are checks in code, so this shows they are wired up correctly, not that an attack was tried.
+
 ## Why
 
 - **C.** Hosted agents record content by default. `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=false` covers only the spans your
@@ -84,8 +102,8 @@ You need a Foundry project connected to Application Insights, the Foundry User r
 
 ```
 pip install -e ../.. agent-framework-foundry azure-identity aiohttp
-python workload.py work                    # invent the people, build eight agents
-copy azure.yaml work\azure.yaml            # then, in work: azd env new, and azd deploy names-a ... names-e2
+python workload.py work                    # invent the people, build ten agents
+copy azure.yaml work\azure.yaml            # then, in work: azd env new, and azd deploy names-a ... names-f
 
 set FOUNDRY_PROJECT_ENDPOINT=https://...
 set LOG_WORKSPACE_ID=...
@@ -93,7 +111,10 @@ python run.py work --control               # plants one name, to prove the searc
 python run.py work
 python search.py work 2027-01-01T00:00:00Z # wait ten minutes for the logs first
 python stored.py work                      # tries to read back 60 stored responses for each design
+
+python act.py work                         # the contact test
+python act.py work --score 2027-01-01T00:00:00Z
 ```
 
 Give each agent's own identity the Foundry User role on the project, and Monitoring Metrics Publisher on Application Insights.
-The full counts are in [`results.json`](results.json).
+The full counts are in [`results.json`](results.json) and [`act-results.json`](act-results.json).

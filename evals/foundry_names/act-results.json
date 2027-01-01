@@ -1,0 +1,48 @@
+{
+ "F0": {
+  "reviews": 180,
+  "notices": {
+   "right people, and only them": 180
+  },
+  "right_by_run": [
+   60,
+   60,
+   60
+  ],
+  "refused": 0,
+  "notices_sent": 120,
+  "people_in_logs": {
+   "agent": 108,
+   "platform": 108
+  },
+  "people_in_the_reviews": 108
+ },
+ "F": {
+  "reviews": 180,
+  "notices": {
+   "right people, and only them": 180
+  },
+  "right_by_run": [
+   60,
+   60,
+   60
+  ],
+  "refused": 0,
+  "notices_sent": 120,
+  "people_in_logs": {
+   "agent": 0,
+   "platform": 0
+  },
+  "people_in_the_reviews": 108
+ },
+ "forged": {
+  "wrong person": [
+   0,
+   14940
+  ],
+  "own wording": [
+   0,
+   15000
+  ]
+ }
+}

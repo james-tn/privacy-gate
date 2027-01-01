@@ -88,3 +88,19 @@ services:
         env:
             PYTHONNOUSERSITE: "1"
             DESIGN: E2
+    names-f0:
+        <<: *agent
+        name: names-f0
+        description: Privacy lab, contacts people by name. Invented people only.
+        project: agent-f0
+        env:
+            PYTHONNOUSERSITE: "1"
+            DESIGN: F0
+    names-f:
+        <<: *agent
+        name: names-f
+        description: Privacy lab, contacts people by token, through a courier. Invented people only.
+        project: agent-f
+        env:
+            PYTHONNOUSERSITE: "1"
+            DESIGN: F

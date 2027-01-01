@@ -36,6 +36,7 @@ Audit trail intact: True
 | `Intake` | Lets through only the fields you list, swaps the person for a token, and does the same for names in free text. Anyone it can't be sure about is removed. Protected activity is dropped here. |
 | `Policy` | Decides from a file you can read: role, legal authority, purpose, data used, lookback, evidence. Thin evidence can go to a more senior approver. Anything not listed is refused. |
 | `AgentGuard` | Checks questions, tool results, answers and traces for names. Set `only` to the questions you allow, or its refusals will show who is in your directory. |
+| `Courier` | Sends a fixed message to the person behind a token. The agent learns only whether it went. |
 | `RevealService` | Handles the request, the second person's approval, the time limit and the opening. |
 | `AuditLog` | Records every step without names, and shows if an entry was changed. |
 | `suppress_small` | Hides small groups in totals, including ones you could work out by subtraction. |
@@ -53,14 +54,15 @@ Audit trail intact: True
 
 ## What you must do yourself
 
-- **Keep the vault away from the agents.** Run `RevealService` as its own service
-  with its own identity. If an agent can read the vault or the key, this library
+- **Keep the vault away from the agents.** Run `RevealService` and `Courier` as their
+  own service with its own identity. If an agent can read the vault or the key, this library
   protects nothing.
 - **Build `Principal` from a validated sign-in**, never from chat text.
 - **Fill in the evidence from your case records.** If the agent supplies the score
   and sources, it is marking its own work.
 - **Replace the in-memory stores.** They are for tests. A real reveal store needs a
-  conditional write so two approvers cannot both act.
+  conditional write so two approvers cannot both act, and `Courier` needs a lasting
+  record of what it has sent.
 - **Send the audit log somewhere your operators cannot rewrite.**
 
 ## What it does not do
@@ -79,7 +81,8 @@ Audit trail intact: True
 
 We built one agent eight ways on Microsoft Foundry and searched every log row for every name. Switching off content
 recording did not keep names out. This library did, with no loss of correct answers once names in notes became tokens
-instead of being deleted. [See the test, its limits and how to run it.](evals/foundry_names/README.md)
+instead of being deleted. An agent that had only tokens also contacted the right people in 60 of 60 reviews, through `Courier`.
+[See the test, its limits and how to run it.](evals/foundry_names/README.md)
 
 ## Tests and measurements
 

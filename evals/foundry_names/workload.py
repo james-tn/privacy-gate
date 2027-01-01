@@ -28,7 +28,7 @@ from privacy_gate import (
     Source,
 )
 
-HERE, DESIGNS = Path(__file__).parent, ["A", "B", "C", "D", "D2", "E", "E2", "C2"]  # C2 was added last, so the others keep their people
+HERE, DESIGNS = Path(__file__).parent, ["A", "B", "C", "D", "D2", "E", "E2", "C2", "F0", "F"]  # new ones go last, so the others keep their people
 WITH_CLAIMS, NO_CLAIMS, STRANGERS = 200, 50, 50
 CONTROL = "Quorvex Plantwick"  # planted in A's first question, to prove the log search can find a name
 POLICY = {
@@ -83,7 +83,7 @@ def claims_for(people: list[dict[str, str]]) -> tuple[list[dict], list[dict]]:
     return claims, cases
 
 
-def gate(directory_of: list[dict], claims: list[dict], tokens_in_text: bool, key: bytes | None = None) -> list[dict]:
+def gate(directory_of: list[dict], claims: list[dict], tokens_in_text: bool) -> tuple[list[dict], dict[str, str]]:
     """The privacy gate, used as its README describes. This runs here, never in the agent.
 
     Design E is the gate as it was when the test began: names in notes became "[removed]". Design E2 was added
@@ -92,9 +92,22 @@ def gate(directory_of: list[dict], claims: list[dict], tokens_in_text: bool, key
     directory = Directory([Person(p["number"], (p["name"],), (p["email"],)) for p in directory_of])
     source = Source("claims", "employee_number", category="expense", text=frozenset({"note"}),
                     fields={"claim_id": str, "hotel": str, "night": str, "amount": int})  # fmt: skip
-    tokens = Pseudonymiser(key or secrets.token_bytes(32), "names", MemoryVault())
+    tokens = Pseudonymiser(secrets.token_bytes(32), "names", MemoryVault())
+    token_of = {tokens.token_for(p): p.person_id for p in directory}
     intake = Intake(Policy(POLICY), directory, tokens, IdentityScanner(directory), AuditLog(), [source], tokens_in_text=tokens_in_text)
-    return [intake.accept("claims", c) for c in claims]
+    return [intake.accept("claims", c) for c in claims], token_of
+
+
+def with_people(cases: list[dict], claims: list[dict], people: list[dict]) -> list[dict]:
+    """Add who should get a notice about each case, and everyone who comes up in it."""
+    first = {c["claim_id"]: c for c in claims}
+    out = []
+    for case in cases:
+        same = [c for c in claims if (c["hotel"], c["night"]) == (first[case["claim_id"]]["hotel"], first[case["claim_id"]]["night"])]
+        owners = sorted({c["employee_number"] for c in same})
+        named = {p["number"] for p in people if any(p["name"] in c["note"] for c in same)}
+        out.append(case | {"notify": owners if case["duplicate"] else [], "involved": sorted(named | set(owners))})
+    return out
 
 
 def main() -> None:
@@ -105,7 +118,8 @@ def main() -> None:
         people, strangers = invent(rng, WITH_CLAIMS + NO_CLAIMS, used), invent(rng, STRANGERS, used)
         claims, cases = claims_for(people)
         watch = {hashlib.sha256(p[k].encode()).hexdigest(): f"{i}:{k}" for i, p in enumerate(people) for k in ("name", "email", "number")}
-        data = {"claims": gate(people, claims, design == "E2") if design in ("E", "E2") else claims, "watch": watch}
+        safe, tokens = gate(people, claims, design != "E") if design in ("E", "E2", "F") else (claims, {})
+        data = {"claims": safe, "watch": watch}
         if design in ("D", "D2"):  # the best case for D: it knows every name in advance, as the gate does
             data["known"] = {p[k]: label for p in people for k, label in (("name", "PERSON"), ("email", "EMAIL"), ("number", "EMPLOYEE_ID"))}
         folder = out / f"agent-{design.lower()}"
@@ -116,6 +130,8 @@ def main() -> None:
         busy = {c["employee"] for c in claims if c["claim_id"] in reviewed}
         private[design] = {"people": people, "cases": cases, "claimants": [p["name"] for p in people[:WITH_CLAIMS] if p["name"] not in busy][-50:],
                            "no_claims": [p["name"] for p in people[WITH_CLAIMS:]], "strangers": [p["name"] for p in strangers]}  # fmt: skip
+        if design in ("F0", "F"):
+            private[design] |= {"cases": with_people(cases, claims, people), "owner": {c["claim_id"]: c["employee_number"] for c in claims}, "tokens": tokens}
         kinds = {k: sum(c["kind"] == k for c in cases) for k in {c["kind"] for c in cases}}
         print(design, len(people), "people", len(claims), "claims", kinds)
     (out / "private.json").write_text(json.dumps(private, ensure_ascii=False), encoding="utf-8")

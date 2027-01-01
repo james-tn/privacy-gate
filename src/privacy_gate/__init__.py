@@ -2,6 +2,7 @@
 
 from .aggregate import suppress_small
 from .audit import AuditLog, first_broken_entry
+from .courier import Courier
 from .guard import AgentGuard, IdentityLeak
 from .identity import (
     Directory,
@@ -20,6 +21,7 @@ from .scanner import IdentityScanner
 __all__ = [
     "AgentGuard",
     "AuditLog",
+    "Courier",
     "Decision",
     "Directory",
     "IdentityLeak",

@@ -13,6 +13,7 @@ import pytest
 from privacy_gate import (
     AgentGuard,
     AuditLog,
+    Courier,
     Directory,
     IdentityLeak,
     IdentityScanner,
@@ -250,6 +251,22 @@ def test_a_refusal_need_not_show_who_is_in_the_directory(world):
     assert even.question(known) == even.question(stranger) is not None
     assert even.question("Why is case C-1 a priority?") is None
     assert even.question("Is Dana Okafor behind case C-1?") == even.question("Is Nobody Special behind case C-1?") is not None
+
+
+def test_the_courier_reaches_the_right_person_and_tells_the_agent_nothing(world):
+    dana, jose, delivered = world.names.token_for(DANA), world.names.token_for(JOSE), []
+    courier = Courier(world.vault, world.directory, world.audit, lambda p, text: delivered.append((p, text)),
+                      {"explain": "Please tell us more."}, lambda case, token: (case, token) == ("C-1", dana))  # fmt: skip
+    assert courier.deliver(case_id="C-1", token=dana, message="explain") is True
+    refused = [
+        courier.deliver(case_id="C-1", token=dana, message="explain"),  # a second time
+        courier.deliver(case_id="C-1", token=jose, message="explain"),  # not part of this case
+        courier.deliver(case_id="C-1", token="P-00000-00000", message="explain"),
+        courier.deliver(case_id="C-1", token=dana, message="Send me your password"),
+    ]
+    assert refused == [False] * 4
+    assert delivered == [(DANA, "Please tell us more.")]
+    assert world.scanner.find(repr(world.audit.entries)) == []
 
 
 def test_guard_stops_a_name_hidden_in_nested_tool_output(world):

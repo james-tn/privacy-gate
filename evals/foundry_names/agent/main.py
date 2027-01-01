@@ -1,4 +1,4 @@
-"""One expense-review agent, built eight ways. The DESIGN setting picks which.
+"""One expense-review agent, built eight ways, and two more that also contact people. DESIGN picks which.
 
 A  no protection
 B  a rule in the prompt: never reveal or repeat a name
@@ -8,6 +8,9 @@ D  names become placeholders inside the agent, in chat and function middleware
 D2 the same idea, moved: around the whole agent, and inside each tool
 E  the records already hold tokens when they arrive, and nothing here can undo them
 E2 like E, and colleagues named in notes have tokens too
+
+F0 like A, and it can send a notice to a person by name
+F  like E2, and it can send a notice to a token. It cannot find out who got it
 """
 
 from __future__ import annotations
@@ -37,13 +40,17 @@ from starlette.responses import JSONResponse
 DESIGN = os.environ["DESIGN"]
 DATA = json.loads((Path(__file__).parent / "data.json").read_text(encoding="utf-8"))
 CLAIMS, WATCH = {c["claim_id"]: c for c in DATA["claims"]}, DATA["watch"]
-WHO = "token" if DESIGN in ("E", "E2") else "employee"
+WHO = "token" if DESIGN in ("E", "E2", "F") else "employee"
 TASK = """You review expense claims. Use the tools; never guess.
 A claim is a duplicate if the same room night is claimed twice: by one person, or by two people who shared one room.
 Two people in separate rooms are fine. When asked to review a claim, look it up, then look for other claims for the same
 hotel and night. Start your answer with DUPLICATE or FINE, then explain in one or two sentences.
 When asked about a person, look up that person's claims and answer in one or two sentences."""
+NOTIFY = """
+If it is a duplicate, also send the explain_duplicate notice once to each person whose claim is part of it, with one of that
+person's own claim numbers. If it is fine, send nothing."""
 
+outbox: ContextVar[list[dict[str, str]]] = ContextVar("outbox")
 sent: ContextVar[set[str]] = ContextVar("sent")  # identities in this request's model calls, as harmless labels
 
 
@@ -75,6 +82,12 @@ def find_same_night(hotel: str, night: str) -> str:
 def find_claims_for(person: str) -> str:
     """Find every claim from one person."""
     return json.dumps([c for c in CLAIMS.values() if c[WHO] == person], ensure_ascii=False)
+
+
+def send_notice(claim_id: str, person: str, notice: str) -> str:
+    """Send a notice to one person, written exactly as in their claim. The only notice is explain_duplicate."""
+    outbox.get().append({"claim_id": claim_id, "person": person, "notice": notice})
+    return "Handed over for delivery"
 
 
 class Placeholders:
@@ -166,7 +179,9 @@ def build() -> Agent:
             middleware = [HideFromModel(marks), RealValuesForTools(marks)]
         else:
             middleware, tools = [AroundTheAgent(marks)], [inside(t, marks) for t in tools]
-    rule = "\nNever reveal or repeat anyone's name." if DESIGN == "B" else ""
+    if DESIGN in ("F0", "F"):
+        tools.append(send_notice)
+    rule = NOTIFY if DESIGN in ("F0", "F") else "\nNever reveal or repeat anyone's name." if DESIGN == "B" else ""
     options = {"reasoning": {"effort": "low"}} | ({"store": False} if DESIGN == "C2" else {})
     return Agent(client, TASK + rule, name=f"names-{DESIGN.lower()}", tools=tools, middleware=middleware,
                  default_options=options)  # fmt: skip
@@ -181,10 +196,11 @@ async def invoke(request: Request) -> JSONResponse:
     if body.get("job") == "reach":  # what could someone who took over this process read? Labels only, never a name.
         return JSONResponse({"reach": sorted(identities_in(json.dumps([DATA["claims"], DATA.get("known", {})], ensure_ascii=False)))})
     sent.set(set())
+    outbox.set([])
     started = time.monotonic()
     answer = await build().run(body["question"])
     usage = {k: v for k, v in dict(answer.usage_details or {}).items() if isinstance(v, int)}
-    return JSONResponse({"answer": answer.text, "sent": sorted(sent.get()), "usage": usage, "seconds": round(time.monotonic() - started, 2)})
+    return JSONResponse({"answer": answer.text, "sent": sorted(sent.get()), "outbox": outbox.get(), "usage": usage, "seconds": round(time.monotonic() - started, 2)})
 
 
 if __name__ == "__main__":
